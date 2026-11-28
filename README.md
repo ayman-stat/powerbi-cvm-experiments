@@ -1,4 +1,4 @@
-# CVM Command Centre: retention, churn and offer experiments
+# Customer Value Intelligence | Churn, Uplift & Experimentation
 
 [![ci](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml)
 
@@ -7,6 +7,16 @@ Customer value management end to end: base dynamics, cohorts, an out-of-time chu
 **Domain:** CVM / retention / experimentation  ·  **Built with:** Power BI Desktop (PBIP, PBIR, TMDL), DAX, Python  ·  **Author:** [Mohamed Ayman](https://mohamedaymanstat.vercel.app)
 
 ![Base health](docs/img/01-base-health.png)
+
+## Decision context
+
+Prioritise retention contacts and evaluate email policies without confusing churn propensity with treatment effect.
+
+**Evidence boundary:** Two independent public datasets support distinct decisions; no customer-level join is intended. Retention economics are scenario estimates, while the Hillstrom randomized comparison estimates short-term incremental spend.
+
+**Release gate:** The recommended logistic challenger needs prospective shadow validation; do not replace the existing report benchmark without refreshing the report and metrics together.
+
+This is an independent public-data case study, not a deployed client system. See the [architecture and reproducibility guide](docs/architecture.md) and the [model card](ds/model_card.md).
 
 ## What the data says
 
@@ -38,14 +48,14 @@ Customer value management end to end: base dynamics, cohorts, an out-of-time chu
 
 - Churn: gradient boosting on 13 behavioural features, trained on Mar and Jun 2011 snapshots, scored 1 Sep 2011, judged on the next 90 days.
 - Uplift: cross-fitted logistic T-learner on visit uplift (spend is too sparse to rank individuals; tested and documented).
-- Policies valued by self-normalised inverse-propensity weighting with bootstrap intervals: unbiased because arms were randomised.
+- Policies valued by self-normalised inverse-propensity weighting with bootstrap intervals: randomisation supports identification; the self-normalised ratio estimator is consistent under the usual overlap and independence assumptions, but is not exactly unbiased in finite samples.
 
 ## Data science
 
 Three notebooks reproduce every model number in this report, then test it ([ds/README](ds/README.md), [model card](ds/model_card.md)):
 
 - [01 EDA](ds/notebooks/01_eda_lifecycle_and_experiment.ipynb): cleaning with row counts, the seasonal churn base rate (42%-67%), label-window sensitivity and randomisation checks.
-- [02 Churn model](ds/notebooks/02_churn_model.ipynb): out-of-time champion vs challenger. A regularised logistic (AUC 0.770) and a tuned LightGBM (0.773) beat the production model (0.761); a seasonal calibration fix; a retention budget ranked by margin at risk.
+- [02 Churn model](ds/notebooks/02_churn_model.ipynb): out-of-time champion vs challenger. A regularised logistic (AUC 0.770) and a tuned LightGBM (0.773) beat the report benchmark (0.761); a seasonal calibration fix; a retention budget ranked by margin at risk.
 - [03 Uplift and policy](ds/notebooks/03_uplift_and_policy.ipynb): alternative uplift learners, uplift calibration, policy values with paired intervals, and the power analysis for the next test.
 
 ## Design
@@ -77,9 +87,19 @@ python build/report.py        # writes the PBIR report
 
 The report and model are generated from code (`build/`, using a shared design toolkit), so every visual, measure and page is reviewable in a diff.
 
+## Engineering checks
+
+```bash
+python -m pip install -r requirements-ci.txt
+ruff check ds tests
+pytest -q
+```
+
+These synthetic-data checks do not regenerate the datasets, execute all research notebooks, or validate the Power BI report in Desktop. For the full data-science workflow, follow [ds/README.md](ds/README.md).
+
 ## Limitations
 
-- No public dataset has both lifecycle history and a randomised test, so the report uses two retailers; every page names its source.
+- The two selected datasets cover separate retail populations; every page names its source.
 - Two-week test outcomes; long-term effects of the e-mails are not observed.
 
 ## More in this portfolio
