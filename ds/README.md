@@ -1,8 +1,12 @@
 # Data science: churn, retention budget and offer policy
 
 The Power BI report shows the answers; this folder shows how they were reached and how far to trust them. Three
-notebooks follow CRISP-DM from the business question to a deployable decision. They reproduce every number the report
+notebooks follow CRISP-DM from the business question to an offline decision analysis. They reproduce every number the report
 publishes before extending it.
+
+[Project overview](../README.md) · [Model card](model_card.md) · [Architecture](../docs/architecture.md) · [Metrics](reports/metrics.json)
+
+> Research and report benchmarks are distinct from a production deployment. Model recommendations require prospective validation before operational adoption.
 
 ## Lifecycle
 
@@ -11,7 +15,7 @@ publishes before extending it.
 | Business understanding | [01 EDA](notebooks/01_eda_lifecycle_and_experiment.ipynb) §1 | Two decisions: who gets a retention contact, and which e-mail each customer gets |
 | Data understanding | [01 EDA](notebooks/01_eda_lifecycle_and_experiment.ipynb) | Row counts at every cleaning step; churn base rate swings 42%-67% with the season; the e-mail test is a valid randomised experiment (SRM p = 0.90, max \|SMD\| 0.014) |
 | Data preparation | [features.py](features.py), [02](notebooks/02_churn_model.ipynb) §1 | Snapshot features from data strictly before *t* (tested); out-of-time train / validate / test |
-| Modelling | [02 churn model](notebooks/02_churn_model.ipynb) | Production model reproduced (AUC 0.7609); five candidates on identical out-of-time folds; tuned challenger |
+| Modelling | [02 churn model](notebooks/02_churn_model.ipynb) | Report benchmark reproduced (AUC 0.7609); five candidates on identical out-of-time folds; tuned challenger |
 | Evaluation | [02](notebooks/02_churn_model.ipynb), [03 uplift](notebooks/03_uplift_and_policy.ipynb) | Bootstrap CIs, paired tests, seasonal calibration fix, segment AUC, SHAP vs permutation, error analysis, uplift curves and decile calibration |
 | Decision | [02](notebooks/02_churn_model.ipynb) §10, [03](notebooks/03_uplift_and_policy.ipynb) §5-9 | Retention budget curve with sensitivity; policy values with paired CIs; test design (power / MDE) |
 | Deployment | [model_card.md](model_card.md) | Intended use, monitoring thresholds, retraining cadence, the hold-out that measures causal value |
@@ -20,7 +24,7 @@ publishes before extending it.
 
 | Question | Answer | Evidence |
 |---|---|---|
-| Does the production churn model reproduce? | Yes, exactly: test AUC 0.7609, validation 0.783, top-decile churn 77.1%, 43.5% of churners in the riskiest 30% | Asserted against `ml/metrics.json` |
+| Does the report churn benchmark reproduce? | Yes, exactly: test AUC 0.7609, validation 0.783, top-decile churn 77.1%, 43.5% of churners in the riskiest 30% | Asserted against `ml/metrics.json` |
 | Is it the best model? | No. Tuned LightGBM 0.773 (+0.012, CI +0.007 to +0.017) and regularised logistic 0.770 (+0.009, CI +0.002 to +0.016) beat it; the champion ties a 25-cell RFM table | Paired bootstrap on the untouched Sep 2011 snapshot |
 | Recommended churn model | Regularised logistic: as accurate as the tuned GBM (+0.003, CI -0.001 to +0.007) and transparent | Champion/challenger; the published numbers are unchanged |
 | Are the probabilities right? | Not out of season: 64% predicted vs 50% observed. An intercept shift to last year's seasonal ratio fixes it (Brier 0.215 to 0.197) | Notebook 02 §6 |
@@ -39,6 +43,8 @@ More: [lifecycle](figures/01-lifecycle.png), [A/B readout](figures/01-ab-readout
 [SHAP](figures/02-shap.png), [uplift curves](figures/03-uplift-curves.png), [heterogeneity](figures/03-heterogeneity.png).
 
 ## Reproduce
+
+Install the CI dependencies first with `python -m pip install -r requirements-ci.txt` (includes Ruff, pytest, LightGBM and Optuna). The notebook-specific dependencies and commands follow. Record the exact environment and raw-data version when reproducing results.
 
 The notebooks read the raw files in `.raw/` (not committed; see the top of `etl/build_data.py` for the sources).
 From the repo root, with the project's Python environment:
