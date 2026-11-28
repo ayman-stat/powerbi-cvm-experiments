@@ -103,6 +103,10 @@ python build/report.py        # writes the PBIR report
 
 The report and model are generated from code (`build/`, using a shared design toolkit), so every visual, measure and page is reviewable in a diff.
 
+## Executable ML workflow
+
+The [batch ML workflow](docs/batch-ml.md) implements point-in-time training, temporal holdout evaluation, a versioned JSON logistic model and local customer scoring. It is tested with synthetic data and kept separate from the published Power BI benchmark.
+
 ## Engineering checks
 
 ```bash
