@@ -1,5 +1,19 @@
 # Model card: CVM churn score and e-mail uplift model
 
+[Project overview](../README.md) · [Research and reproduction](README.md) · [Architecture](../docs/architecture.md) · [Recorded metrics](reports/metrics.json)
+
+## Model status and approval boundary
+
+**Status:** independent historical public-data analysis; not approved or deployed for live decisions. Report benchmarks are retained for reproducibility. Challenger recommendations are candidates for prospective validation, not release approvals.
+
+**Evidence boundary:** Historical retail purchase snapshots and a separate randomized email experiment; never join customer identities across the datasets.
+
+**Release acceptance:** Monitor score PSI, matured 90-day churn calibration, contact costs and incremental margin. Treat the 10% save-rate assumption as a scenario; run an independently randomized retention test before using it.
+
+**Operational ownership:** a real deployment would require named business, data and model-risk owners, documented approval, monitoring and rollback. Thresholds below are proposed operating rules, not evidence that monitoring is running.
+
+---
+
 Two models feed the Power BI report. Both are built in `etl/build_data.py` and reproduced, tested and extended in
 `ds/notebooks/`. Numbers below come from `ds/reports/metrics.json`, written by the notebooks.
 
@@ -13,9 +27,9 @@ Two models feed the Power BI report. Both are built in `etl/build_data.py` and r
 | **Owner** | Mohamed Ayman (CVM data science) |
 | **Data** | UCI Online Retail II (CC BY 4.0): order lines of a UK online gift wholesaler, 1 Dec 2009 - 9 Dec 2011. 805,830 clean lines, 5,875 customers with an ID (about 85% of sales). |
 | **Unit and target** | Customer with an order in the 365 days before snapshot date *t*; churn = no order in [t, t + 90 days). |
-| **Features** | 13 purchase-history features, all from data strictly before *t*: recency (days since last order, average gap), frequency (orders in 90 / 365 days / all time), spend (90 days, prior 90 days, 12 months, average basket), breadth (distinct products, cancelled lines), tenure, UK flag. No personal data. |
+| **Features** | 13 purchase-history features, computed from data before *t* in the research implementation; the legacy ETL's whole-history country mode is a documented leakage exception: recency (days since last order, average gap), frequency (orders in 90 / 365 days / all time), spend (90 days, prior 90 days, 12 months, average basket), breadth (distinct products, cancelled lines), tenure, UK flag. No personal data. |
 | **Design** | Out of time: train on the 1 Mar 2011 snapshot, validate on 1 Jun 2011, refit on both and test on 1 Sep 2011 (labels mature 29 Nov 2011). A 1 Dec 2010 snapshot adds a second CV fold. Random CV over-states AUC by 3.2 points (0.793 vs 0.761) and is not used. |
-| **Production model** | `HistGradientBoostingClassifier` (300 iterations, learning rate 0.05, 15 leaves, 40 rows per leaf, L2 1.0). |
+| **Report benchmark** | `HistGradientBoostingClassifier` (300 iterations, learning rate 0.05, 15 leaves, 40 rows per leaf, L2 1.0). |
 
 ### Performance on the untouched test snapshot (1 Sep 2011, 4,324 customers, 50.5% churn)
 
@@ -24,7 +38,7 @@ Two models feed the Power BI report. Both are built in `etl/build_data.py` and r
 | Recency only | 0.708 | 0.692 - 0.724 | 0.679 | 0.240 |
 | RFM rule (25 R x F cells) | 0.758 | 0.744 - 0.772 | 0.710 | 0.217 |
 | Regularised logistic (L2, C = 0.01) | 0.770 | 0.756 - 0.784 | 0.743 | 0.211 |
-| **Production champion (GBM)** | **0.761** | 0.747 - 0.775 | 0.720 | 0.215 |
+| **Report champion (GBM)** | **0.761** | 0.747 - 0.775 | 0.720 | 0.215 |
 | Tuned LightGBM challenger | 0.773 | 0.759 - 0.786 | 0.744 | 0.210 |
 
 Paired bootstrap on the same customers: challenger vs champion +0.012 (95% CI +0.007 to +0.017); logistic vs champion
@@ -32,15 +46,15 @@ Paired bootstrap on the same customers: challenger vs champion +0.012 (95% CI +0
 champion vs recency +0.053 (+0.041 to +0.064). Top-decile churn 77.1% (lift 1.53); 43.5% of churners in the riskiest 30%.
 All published numbers (`ml/metrics.json`) are reproduced exactly and asserted in notebook 02.
 
-**Champion/challenger finding.** The production model is over-fitted (sklearn's automatic early stopping only switches on above 10,000 rows, so all 300 trees are grown on 8,584) and is no better than the RFM rule. The
+**Champion/challenger finding.** The report benchmark appears over-fitted (sklearn's automatic early stopping only switches on above 10,000 rows, so all 300 trees are grown on 8,584) and is no better than the RFM rule. The
 regularised logistic model matches the tuned LightGBM within noise and is recommended for the next release after one
-quarter of shadow scoring. The published numbers stay as the production record until then.
+quarter of shadow scoring. The published numbers stay as the published report record until then.
 
 ### Calibration
 
 Churn is seasonal: the training snapshots churn at 63%, the autumn test snapshot at 50%. The raw model predicts 64.1%
 (calibration ratio 1.27, Brier 0.215). Isotonic recalibration on the June snapshot barely helps (ratio 1.24). The
-production fix is an intercept shift to an autumn rate known on the scoring date: the Jun 2011 rate x last year's Sep/Jun
+proposed calibration adjustment is an intercept shift to an autumn rate known on the scoring date: the Jun 2011 rate x last year's Sep/Jun
 ratio = 52.5%. That gives a ratio of 1.04 and a Brier score of 0.197, with the AUC unchanged.
 
 ### Segment performance (test snapshot, calibrated scores)
