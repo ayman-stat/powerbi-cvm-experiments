@@ -10,3 +10,6 @@ __pycache__/
 # Local reproduction environment
 .venv/
 environment-local.txt
+
+# Local batch model and scoring artifacts
+/artifacts/
