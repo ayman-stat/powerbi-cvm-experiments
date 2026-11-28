@@ -1,12 +1,22 @@
-# Customer Value Intelligence | Churn, Uplift & Experimentation
+# Customer Value Intelligence
 
-[![ci](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml)
+**Churn, uplift modelling and experimentation** · CVM / Customer Analytics
 
-Customer value management end to end: base dynamics, cohorts, an out-of-time churn model, an A/B test readout, customised offers and an uplift-targeting simulator.
+[![ci](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://github.com/ayman-stat)
 
-**Domain:** CVM / retention / experimentation  ·  **Built with:** Power BI Desktop (PBIP, PBIR, TMDL), DAX, Python  ·  **Author:** [Mohamed Ayman](https://mohamedaymanstat.vercel.app)
+Churn scoring, lifecycle analysis, A/B testing and constrained offer selection.
 
-![Base health](docs/img/01-base-health.png)
+| Dataset / evidence | Scale or validation | Headline result |
+| :--- | :--- | :--- |
+| 805,830 cleaned order lines | 64,000 randomized customers | 0.770 logistic AUC vs 0.761 report benchmark |
+
+**Decision takeaway:** A simpler regularized logistic model is competitive with tuned LightGBM; the next-best offer shows no statistically clear improvement over a blanket Mens email.
+
+> Independent public-data case study. Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates; no client deployment is claimed.
+
+[![Base health — report preview](docs/img/01-base-health.png)](docs/img/01-base-health.png)
+
+**Explore:** [Key findings](#key-findings) · [Research workflow](#research-workflow) · [Research evidence](#research-evidence) · [Dashboard gallery](#dashboard-gallery) · [Reproduce the report](#reproduce-the-report) · [Engineering checks](#engineering-checks)
 
 ## Decision context
 
@@ -18,7 +28,7 @@ Prioritise retention contacts and evaluate email policies without confusing chur
 
 This is an independent public-data case study, not a deployed client system. See the [architecture and reproducibility guide](docs/architecture.md) and the [model card](ds/model_card.md).
 
-## What the data says
+## Key findings
 
 - The active base fell 42% over the winter, then rebuilt itself on reactivations (2,864 reactivated vs 1,585 new in Dec 2010 - Nov 2011).
 - Only 1 in 5 new customers buys again the next month; 18% are still buying a year later.
@@ -26,19 +36,7 @@ This is an independent public-data case study, not a deployed client system. See
 - The Mens e-mail lifted two-week spend by $0.77 per customer (p < 0.001): about $16K across 21K treated customers.
 - The uplift model's top 10% returns 3.6x the revenue of a random 10%, but a personalised next-best offer is no better than mailing everyone the Mens offer, within the noise. That is reported, not hidden.
 
-## Pages
-
-| Page | Preview |
-|---|---|
-| 1. Base health | <img src="docs/img/01-base-health.png" width="420"> |
-| 2. Retention & cohorts | <img src="docs/img/02-retention-cohorts.png" width="420"> |
-| 3. Churn risk model | <img src="docs/img/03-churn-risk-model.png" width="420"> |
-| 4. A/B test readout | <img src="docs/img/04-a-b-test-readout.png" width="420"> |
-| 5. Customised offers | <img src="docs/img/05-customised-offers.png" width="420"> |
-| 6. Targeting simulator | <img src="docs/img/06-targeting-simulator.png" width="420"> |
-| 7. About & method | <img src="docs/img/07-about-method.png" width="420"> |
-
-## Model and DAX
+## Semantic model and business intelligence
 
 - Customer bridge (opening + new + reactivated - churned = closing) as a waterfall, verified every month.
 - DAX user-defined functions for a two-proportion z-test and a Welch test: p-values and confidence intervals live in the model.
@@ -50,13 +48,31 @@ This is an independent public-data case study, not a deployed client system. See
 - Uplift: cross-fitted logistic T-learner on visit uplift (spend is too sparse to rank individuals; tested and documented).
 - Policies valued by self-normalised inverse-propensity weighting with bootstrap intervals: randomisation supports identification; the self-normalised ratio estimator is consistent under the usual overlap and independence assumptions, but is not exactly unbiased in finite samples.
 
-## Data science
+## Research workflow
 
 Three notebooks reproduce every model number in this report, then test it ([ds/README](ds/README.md), [model card](ds/model_card.md)):
 
 - [01 EDA](ds/notebooks/01_eda_lifecycle_and_experiment.ipynb): cleaning with row counts, the seasonal churn base rate (42%-67%), label-window sensitivity and randomisation checks.
 - [02 Churn model](ds/notebooks/02_churn_model.ipynb): out-of-time champion vs challenger. A regularised logistic (AUC 0.770) and a tuned LightGBM (0.773) beat the report benchmark (0.761); a seasonal calibration fix; a retention budget ranked by margin at risk.
 - [03 Uplift and policy](ds/notebooks/03_uplift_and_policy.ipynb): alternative uplift learners, uplift calibration, policy values with paired intervals, and the power analysis for the next test.
+
+## Research evidence
+
+| Calibration | Policy evaluation |
+| :---: | :---: |
+| [![Calibration](ds/figures/02-calibration.png)](ds/figures/02-calibration.png) | [![Policy evaluation](ds/figures/03-policies.png)](ds/figures/03-policies.png) |
+
+## Dashboard gallery
+
+| Page | Preview |
+|---|---|
+| 1. Base health | <img src="docs/img/01-base-health.png" width="420"> |
+| 2. Retention & cohorts | <img src="docs/img/02-retention-cohorts.png" width="420"> |
+| 3. Churn risk model | <img src="docs/img/03-churn-risk-model.png" width="420"> |
+| 4. A/B test readout | <img src="docs/img/04-a-b-test-readout.png" width="420"> |
+| 5. Customised offers | <img src="docs/img/05-customised-offers.png" width="420"> |
+| 6. Targeting simulator | <img src="docs/img/06-targeting-simulator.png" width="420"> |
+| 7. About & method | <img src="docs/img/07-about-method.png" width="420"> |
 
 ## Design
 
@@ -72,7 +88,7 @@ Three notebooks reproduce every model number in this report, then test it ([ds/R
 
 The derived CSVs in `data/` are built by `etl/build_data.py` and keep the source licence above.
 
-## How to run
+## Reproduce the report
 
 1. Open `CVMExperiments.pbip` in Power BI Desktop (October 2026 or later; PBIR and DAX user-defined functions).
 2. Refresh. The model reads `data/*.csv` straight from this GitHub repo (parameter `DataSource` = GitHub), so no setup or gateway is needed.
@@ -102,7 +118,7 @@ These synthetic-data checks do not regenerate the datasets, execute all research
 - The two selected datasets cover separate retail populations; every page names its source.
 - Two-week test outcomes; long-term effects of the e-mails are not observed.
 
-## More in this portfolio
+## Related case studies
 
 - [Olist Marketplace Performance](https://github.com/ayman-stat/powerbi-olist-marketplace): E-commerce / marketplace
 - [Retail Bank Campaign Strategy](https://github.com/ayman-stat/powerbi-bank-campaign-strategy): Banking / direct marketing
