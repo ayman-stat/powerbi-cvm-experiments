@@ -44,13 +44,22 @@ More: [lifecycle](figures/01-lifecycle.png), [A/B readout](figures/01-ab-readout
 
 ## Reproduce
 
-Install the CI dependencies first with `python -m pip install -r requirements-ci.txt` (includes Ruff, pytest, LightGBM and Optuna). The notebook-specific dependencies and commands follow. Record the exact environment and raw-data version when reproducing results.
+Use Python 3.12 in a clean virtual environment. The [research requirements](../requirements-research.txt) include the CI, notebook and report-rebuild dependencies. They are not a version lock; record the resolved environment and raw-data version for each reproduction run.
+
+```bash
+python -m venv .venv
+# Activate .venv: source .venv/bin/activate (macOS/Linux), or .venv\\Scripts\\Activate.ps1 (PowerShell)
+python -m pip install -r requirements-research.txt
+python -m pip freeze > environment-local.txt
+python -m pytest -q
+```
+
+Keep `environment-local.txt` local unless intentionally publishing a reviewed, reproducible environment snapshot. The commands below assume the virtual environment is active.
 
 The notebooks read the raw files in `.raw/` (not committed; see the top of `etl/build_data.py` for the sources).
 From the repo root, with the project's Python environment:
 
 ```bash
-pip install pandas numpy scikit-learn scipy statsmodels lightgbm optuna shap matplotlib openpyxl jupytext nbconvert ipykernel
 python etl/build_data.py                         # once: builds .raw/onlineretail/lines.pkl and data/*.csv
 python -m jupytext --set-kernel python3 --to ipynb --execute ds/notebooks/01_eda_lifecycle_and_experiment.py
 python -m jupytext --set-kernel python3 --to ipynb --execute ds/notebooks/02_churn_model.py
