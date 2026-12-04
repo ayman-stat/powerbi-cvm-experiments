@@ -2,17 +2,17 @@
 
 **Churn, uplift modelling and experimentation** · CVM / Customer Analytics
 
-[![ci](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://github.com/ayman-stat)
+[![ci](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml/badge.svg)](https://github.com/ayman-stat/powerbi-cvm-experiments/actions/workflows/ci.yml) · [Research notebooks](ds/README.md) · [Model card](ds/model_card.md) · [Architecture](docs/architecture.md) · [Portfolio](https://mohamedaymanstat.vercel.app) · [CV](https://mohamedaymanstat.vercel.app/resume.pdf)
 
-Churn scoring, lifecycle analysis, A/B testing and constrained offer selection.
+**Business question:** Which customers are about to lapse, and which e-mail offer, if any, should each one get?
 
 | Dataset / evidence | Scale or validation | Headline result |
 | :--- | :--- | :--- |
 | 805,830 cleaned order lines | 64,000 randomized customers | 0.770 logistic AUC vs 0.761 report benchmark |
 
-**Decision takeaway:** A simpler regularized logistic model is competitive with tuned LightGBM; the next-best offer shows no statistically clear improvement over a blanket Mens email.
+**Recommendation:** A simpler regularized logistic model is competitive with tuned LightGBM; the next-best offer shows no statistically clear improvement over a blanket Mens email.
 
-> Independent public-data case study. Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates; no client deployment is claimed.
+> **Evidence type: public data.** UCI Online Retail II (a UK online retailer, Dec 2009 - Dec 2011) for churn, and the Hillstrom MineThatData e-mail experiment (64,000 randomised customers) for offer effects. Results are historical analyses or offline simulations unless explicitly identified as randomized experimental estimates. No client or employer data is used, and no deployment is claimed.
 
 [![Base health — report preview](docs/img/01-base-health.png)](docs/img/01-base-health.png)
 
@@ -32,9 +32,9 @@ This is an independent public-data case study, not a deployed client system. See
 
 - The active base fell 42% over the winter, then rebuilt itself on reactivations (2,864 reactivated vs 1,585 new in Dec 2010 - Nov 2011).
 - Only 1 in 5 new customers buys again the next month; 18% are still buying a year later.
-- Churn model: out-of-time AUC 0.76 vs 0.71 for recency alone; the top decile churned at 77%.
+- Churn model (report benchmark): out-of-time AUC 0.76 vs 0.71 for recency alone, and the top decile churned at 77%. A regularised logistic challenger reaches 0.77.
 - The Mens e-mail lifted two-week spend by $0.77 per customer (p < 0.001): about $16K across 21K treated customers.
-- The uplift model's top 10% returns 3.6x the revenue of a random 10%, but a personalised next-best offer is no better than mailing everyone the Mens offer, within the noise. That is reported, not hidden.
+- Mailing the uplift model's top 10% returns 3.6x the incremental two-week spend of mailing a random 10%; beyond 20% of the base the model can't be told apart from random. A personalised next-best offer is no better than mailing everyone the Mens offer (+$7 per 1,000 customers, 95% CI -$148 to +$171).
 
 ## Semantic model and business intelligence
 
@@ -131,4 +131,8 @@ These synthetic-data checks do not regenerate the datasets, execute all research
 - [Telecom Churn & Subscriber Value](https://github.com/ayman-stat/powerbi-telecom-churn-value): Telecom / CVM
 
 ---
-Mohamed Ayman, Senior Data Scientist  ·  [Portfolio](https://mohamedaymanstat.vercel.app)  ·  [GitHub](https://github.com/ayman-stat)  ·  [LinkedIn](https://www.linkedin.com/in/mohamed-ghareb/)
+## Work with me
+
+Mohamed Ayman, Senior Data Scientist: customer analytics, experimentation and applied statistics. Open to senior roles (remote, or relocating to KSA, UAE or Qatar), part-time contracts and scoped projects.
+
+[Portfolio](https://mohamedaymanstat.vercel.app) · [CV (PDF)](https://mohamedaymanstat.vercel.app/resume.pdf) · [Freelance services](https://mohamedaymanstat.vercel.app/freelance) · [LinkedIn](https://www.linkedin.com/in/mohamed-ghareb/) · [GitHub](https://github.com/ayman-stat)
